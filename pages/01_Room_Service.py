@@ -1,5 +1,7 @@
 
 from pathlib import Path
+import base64
+import mimetypes
 
 import streamlit as st
 
@@ -26,6 +28,59 @@ if "lang" not in st.session_state:
     st.session_state.lang = "bg"
 
 t = get_translations()
+
+
+def asset_data_uri(asset_path):
+    """Връща локална снимка като data URI за CSS/HTML."""
+    path = Path(asset_path)
+    if not path.exists():
+        return ""
+    mime_type = mimetypes.guess_type(path.name)[0] or "image/jpeg"
+    encoded = base64.b64encode(path.read_bytes()).decode("utf-8")
+    return f"data:{mime_type};base64,{encoded}"
+
+
+# Фон на Room Service: ресторант Casa Bala с тъмно опушване,
+# по същия визуален принцип като фона на Academy.
+ROOM_SERVICE_BACKGROUND_CANDIDATES = [
+    Path("assets") / "Designer (8).jpg",
+    Path("assets") / "Designer(8).jpg",
+    Path("assets") / "casa_bala_restaurant.jpg",
+]
+room_service_background_path = next(
+    (path for path in ROOM_SERVICE_BACKGROUND_CANDIDATES if path.exists()),
+    None
+)
+
+if room_service_background_path:
+    background_uri = asset_data_uri(room_service_background_path)
+    st.markdown(
+        f"""
+        <style>
+        .stApp {{
+            background:
+                linear-gradient(rgba(3, 5, 9, 0.82), rgba(3, 5, 9, 0.90)),
+                url('{background_uri}') center center / cover fixed no-repeat;
+        }}
+        .stApp::before {{
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background: rgba(0, 0, 0, 0.18);
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+        }}
+        [data-testid="stAppViewContainer"] > .main,
+        [data-testid="stSidebar"] {{
+            position: relative;
+            z-index: 1;
+        }}
+        </style>
+        """,
+        unsafe_allow_html=True
+    )
 
 
 # =====================================
@@ -114,6 +169,7 @@ with nav_col1:
 # =====================================
 
 ROOM_SERVICE_BANNER_CANDIDATES = [
+    "image.png",
     "room_service_banner.png",
     "Screenshot 2026-09-09 025759.png",
     "room_service.png",
@@ -185,12 +241,38 @@ st.markdown(
 )
 
 # =====================================
-# ЗАГЛАВИЕ НА МЕНЮТО
+# ЗАГЛАВИЕ НА МЕНЮТО + ЛОГО CASA BALA
 # =====================================
+
+CASA_BALA_LOGO_CANDIDATES = [
+    Path("assets") / "casabala.logo.jpg",
+    Path("assets") / "casa_bala_logo.jpg",
+    Path("assets") / "casabala_logo.png",
+]
+casa_bala_logo_path = next(
+    (path for path in CASA_BALA_LOGO_CANDIDATES if path.exists()),
+    None
+)
+casa_bala_logo_uri = (
+    asset_data_uri(casa_bala_logo_path)
+    if casa_bala_logo_path
+    else ""
+)
+logo_html = (
+    f'<img src="{casa_bala_logo_uri}" alt="Casa Bala" '
+    'style="width:58px;height:58px;object-fit:cover;border-radius:12px;'
+    'border:1px solid rgba(212,175,55,0.70);box-shadow:0 0 14px rgba(212,175,55,0.22);">'
+    if casa_bala_logo_uri
+    else ""
+)
 
 st.markdown(
     f"""
     <div style="
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:14px;
         color:#F5E6C8;
         font-size:28px;
         font-weight:800;
@@ -199,7 +281,8 @@ st.markdown(
         padding-bottom:10px;
         border-bottom:1px solid rgba(212,175,55,0.40);
     ">
-        🍽️ {t["room_service_menu"]}
+        <span>🍽️ {t["room_service_menu"]}</span>
+        {logo_html}
     </div>
     """,
     unsafe_allow_html=True
