@@ -174,53 +174,72 @@ hotel_banner_path = find_asset(HOTEL_BANNER_CANDIDATES)
 # ОСНОВЕН CSS
 # ВАЖНО: няма f пред тройните кавички, затова CSS скобите са единични.
 # =========================================================
-page_style = """
-<style>
-.stApp {
+hotel_background_css = ""
+if hotel_banner_path:
+    hotel_background_b64 = get_base64_image(hotel_banner_path)
+    hotel_background_css = f"""
     background:
-        radial-gradient(
-            circle at top,
-            rgba(28, 23, 15, 0.96) 0%,
-            rgba(7, 10, 15, 0.98) 45%,
-            rgba(3, 5, 8, 1) 100%
-        );
+        linear-gradient(rgba(3, 5, 9, 0.52), rgba(3, 5, 9, 0.64)),
+        url('data:image/png;base64,{hotel_background_b64}') center center / 90% auto fixed no-repeat;
+    background-color: #080b10;
+    """
+
+page_style = f"""
+<style>
+.stApp {{
+    {hotel_background_css}
     color: #F5E6C8;
-}
+}}
+.stApp::before {{
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background: rgba(0,0,0,0.06);
+    backdrop-filter: blur(1px);
+    -webkit-backdrop-filter: blur(1px);
+}}
+[data-testid="stAppViewContainer"] > .main,
+[data-testid="stSidebar"] {{
+    position: relative;
+    z-index: 1;
+}}
 
 [data-testid="stSidebar"],
 [data-testid="collapsedControl"],
 [data-testid="stStatusWidget"],
 [data-testid="stSpinner"],
-.stSpinner {
+.stSpinner {{
     display: none !important;
-}
+}}
 
-[data-testid="stHeader"] {
+[data-testid="stHeader"] {{
     background: transparent !important;
-}
+}}
 
-[data-testid="stToolbar"] {
+[data-testid="stToolbar"] {{
     right: 1rem;
-}
+}}
 
-footer {
+footer {{
     visibility: hidden;
-}
+}}
 
-.block-container {
+.block-container {{
     max-width: 1180px;
     padding-top: 0.45rem;
     padding-bottom: 2rem;
     padding-left: 1.25rem;
     padding-right: 1.25rem;
-}
+}}
 
-h1, h2, h3, p, label, span {
+h1, h2, h3, p, label, span {{
     color: #F5E6C8;
-}
+}}
 
 /* Всички Streamlit бутони */
-div[data-testid="stButton"] button {
+div[data-testid="stButton"] button {{
     min-height: 36px !important;
     height: 36px !important;
     padding: 0 0.65rem !important;
@@ -229,18 +248,18 @@ div[data-testid="stButton"] button {
     font-weight: 700 !important;
     line-height: 1 !important;
     transition: all 0.2s ease;
-}
+}}
 
-div[data-testid="stButton"] button p {
+div[data-testid="stButton"] button p {{
     margin: 0 !important;
     font-size: 13px !important;
     font-weight: 700 !important;
     line-height: 1 !important;
-}
+}}
 
 /* Основни златни бутони */
 div[data-testid="stButton"] button[kind="primary"],
-div[data-testid="stButton"] button[data-testid="stBaseButton-primary"] {
+div[data-testid="stButton"] button[data-testid="stBaseButton-primary"] {{
     width: 100%;
     background: linear-gradient(
         135deg,
@@ -251,117 +270,110 @@ div[data-testid="stButton"] button[data-testid="stBaseButton-primary"] {
     border: 1px solid #F5D77B !important;
     color: #101010 !important;
     box-shadow: 0 4px 12px rgba(212, 175, 55, 0.18) !important;
-}
+}}
 
 div[data-testid="stButton"] button[kind="primary"] p,
-div[data-testid="stButton"] button[data-testid="stBaseButton-primary"] p {
+div[data-testid="stButton"] button[data-testid="stBaseButton-primary"] p {{
     color: #101010 !important;
-}
+}}
 
-div[data-testid="stButton"] button:hover {
+div[data-testid="stButton"] button:hover {{
     transform: translateY(-1px);
     border-color: #FFD96A !important;
-}
+}}
 
 /* Вторичен бутон, включително езиковия */
 div[data-testid="stButton"] button[kind="secondary"],
-div[data-testid="stButton"] button[data-testid="stBaseButton-secondary"] {
+div[data-testid="stButton"] button[data-testid="stBaseButton-secondary"] {{
     background: rgba(8, 12, 18, 0.86) !important;
     border: 1px solid rgba(212, 175, 55, 0.72) !important;
     color: #F5D77B !important;
-}
+}}
 
 div[data-testid="stButton"] button[kind="secondary"] p,
-div[data-testid="stButton"] button[data-testid="stBaseButton-secondary"] p {
+div[data-testid="stButton"] button[data-testid="stBaseButton-secondary"] p {{
     color: #F5D77B !important;
-}
+}}
 
 /* Компактен банер */
-[data-testid="stImage"] img {
+[data-testid="stImage"] img {{
     width: 100% !important;
     max-height: 620px !important;
     object-fit: cover !important;
     border-radius: 14px !important;
-}
+}}
 
-.compact-welcome {
+.compact-welcome {{
     margin: 8px 0 2px 0;
     text-align: center;
     font-size: 22px;
     font-weight: 750;
-}
+}}
 
-.hotel-services-title {
+.hotel-services-title {{
     margin: 2px 0 10px 0;
     text-align: center;
     font-size: 18px;
     font-weight: 700;
     color: #F5E6C8;
-}
+}}
 
 /* Намалява вертикалните празнини между Streamlit елементите */
-[data-testid="stVerticalBlock"] {
+[data-testid="stVerticalBlock"] {{
     gap: 0.55rem;
-}
+}}
 
-[data-testid="stCaptionContainer"] p {
+[data-testid="stCaptionContainer"] p {{
     margin: 0 !important;
     font-size: 12px !important;
     line-height: 1.2 !important;
-}
+}}
 
-@media only screen and (max-width: 768px) {
-    .block-container {
+@media only screen and (max-width: 768px) {{
+    .block-container {{
         padding-top: 0.2rem;
         padding-left: 0.7rem;
         padding-right: 0.7rem;
         padding-bottom: 1.5rem;
-    }
+    }}
 
-    [data-testid="stImage"] img {
+    [data-testid="stImage"] img {{
         max-height: 360px !important;
         border-radius: 12px !important;
-    }
+    }}
 
-    .compact-welcome {
+    .compact-welcome {{
         margin: 5px 0 0 0;
         font-size: 18px;
-    }
+    }}
 
-    .hotel-services-title {
+    .hotel-services-title {{
         margin: 0 0 7px 0;
         font-size: 16px;
-    }
+    }}
 
-    div[data-testid="stButton"] button {
+    div[data-testid="stButton"] button {{
         min-height: 34px !important;
         height: 34px !important;
         padding: 0 0.5rem !important;
         font-size: 12px !important;
         border-radius: 9px !important;
-    }
+    }}
 
-    div[data-testid="stButton"] button p {
+    div[data-testid="stButton"] button p {{
         font-size: 12px !important;
-    }
+    }}
 
-    [data-testid="stCaptionContainer"] p {
+    [data-testid="stCaptionContainer"] p {{
         font-size: 11px !important;
-    }
-}
+    }}
+}}
 </style>
 """
 
 st.markdown(page_style, unsafe_allow_html=True)
 
-# =========================================================
-# ХОТЕЛСКИ БАНЕР
-# =========================================================
-if hotel_banner_path:
-    st.image(
-        str(hotel_banner_path),
-        use_container_width=True,
-    )
+# Хотелската снимка вече е background на основния прозорец.
 
 st.markdown(
     f'<div class="compact-welcome">{t["welcome"]}</div>',
