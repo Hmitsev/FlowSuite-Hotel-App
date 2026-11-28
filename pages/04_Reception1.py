@@ -55,6 +55,20 @@ if reception_background_path.exists():
         div[data-testid="stButton"] > button:hover {{
             border-color:#D4AF37; color:#FFD54F; background:rgba(23,32,50,.96);
         }}
+        @media only screen and (max-width:768px) {{
+            .stApp {{
+                background-size:auto 100% !important;
+                background-position:center top !important;
+                background-attachment:scroll !important;
+                background-repeat:no-repeat !important;
+                min-height:100vh;
+            }}
+            .stApp::before {{
+                background:rgba(0,0,0,.14);
+                backdrop-filter:none;
+                -webkit-backdrop-filter:none;
+            }}
+        }}
         </style>
         """, unsafe_allow_html=True
     )
@@ -92,6 +106,17 @@ if not st.session_state.reception_auth:
             st.error("Невалидна парола.")
 
     st.stop()
+
+
+
+# =====================================
+# БАНЕР НА РЕЦЕПЦИЯТА
+# =====================================
+
+st.image(
+    "assets/Screenshot 2026-09-09 025744.png",
+    use_container_width=True
+)
 
 
 # =====================================
