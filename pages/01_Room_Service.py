@@ -59,8 +59,8 @@ if room_service_background_path:
         <style>
         .stApp {{
             background:
-                linear-gradient(rgba(3, 5, 9, 0.82), rgba(3, 5, 9, 0.90)),
-                url('{background_uri}') center center / cover fixed no-repeat;
+                linear-gradient(rgba(3, 5, 9, 0.58), rgba(3, 5, 9, 0.68)),
+                url('{background_uri}') center center / 90% auto fixed no-repeat;
         }}
         .stApp::before {{
             content: "";
@@ -68,9 +68,9 @@ if room_service_background_path:
             inset: 0;
             pointer-events: none;
             z-index: 0;
-            background: rgba(0, 0, 0, 0.18);
-            backdrop-filter: blur(2px);
-            -webkit-backdrop-filter: blur(2px);
+            background: rgba(0, 0, 0, 0.08);
+            backdrop-filter: blur(1px);
+            -webkit-backdrop-filter: blur(1px);
         }}
         [data-testid="stAppViewContainer"] > .main,
         [data-testid="stSidebar"] {{
