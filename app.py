@@ -330,6 +330,18 @@ div[data-testid="stButton"] button[data-testid="stBaseButton-secondary"] p {{
 }}
 
 @media only screen and (max-width: 768px) {{
+    .stApp {{
+        background-size: auto 100% !important;
+        background-position: center top !important;
+        background-attachment: scroll !important;
+        background-repeat: no-repeat !important;
+        min-height: 100vh;
+    }}
+    .stApp::before {{
+        background: rgba(0, 0, 0, 0.14);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }}
     .block-container {{
         padding-top: 0.2rem;
         padding-left: 0.7rem;
