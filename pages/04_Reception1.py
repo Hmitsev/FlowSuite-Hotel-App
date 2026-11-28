@@ -1,6 +1,9 @@
 
 import streamlit as st
 import uuid
+import base64
+import mimetypes
+from pathlib import Path
 from database.db import get_connection
 
 
@@ -15,6 +18,47 @@ st.set_page_config(
     layout="wide"
 )
 
+# =====================================
+# ФОН НА РЕЦЕПЦИЯТА
+# =====================================
+def reception_asset_data_uri(asset_path):
+    path = Path(asset_path)
+    if not path.exists():
+        return ""
+    mime_type = mimetypes.guess_type(path.name)[0] or "image/png"
+    encoded = base64.b64encode(path.read_bytes()).decode("utf-8")
+    return f"data:{mime_type};base64,{encoded}"
+
+reception_background_path = Path("assets") / "Screenshot 2026-09-09 025744.png"
+if reception_background_path.exists():
+    reception_background_uri = reception_asset_data_uri(reception_background_path)
+    st.markdown(
+        f"""
+        <style>
+        .stApp {{
+            background:
+                linear-gradient(rgba(3,5,9,.58), rgba(3,5,9,.68)),
+                url('{reception_background_uri}') center center / 90% auto fixed no-repeat;
+            background-color:#080b10;
+        }}
+        .stApp::before {{
+            content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+            background:rgba(0,0,0,.08);
+            backdrop-filter:blur(1px);
+            -webkit-backdrop-filter:blur(1px);
+        }}
+        [data-testid="stAppViewContainer"] > .main, [data-testid="stSidebar"] {{ position:relative; z-index:1; }}
+        div[data-testid="stButton"] > button {{
+            min-height:52px; border-radius:12px; border:1px solid rgba(212,175,55,.55);
+            background:rgba(15,23,42,.90); color:#F5E6C8; font-weight:750;
+        }}
+        div[data-testid="stButton"] > button:hover {{
+            border-color:#D4AF37; color:#FFD54F; background:rgba(23,32,50,.96);
+        }}
+        </style>
+        """, unsafe_allow_html=True
+    )
+
 
 # =====================================
 # ДОСТЪП ДО РЕЦЕПЦИЯ
@@ -27,10 +71,6 @@ if "reception_auth" not in st.session_state:
 
 
 if not st.session_state.reception_auth:
-    st.image(
-        "assets/Screenshot 2026-09-09 025744.png",
-        use_container_width=True
-    )
 
     st.title("🛎️ Reception")
 
@@ -1508,14 +1548,25 @@ def reception_live_dashboard():
         st.session_state.reception_view_mode = ACTIVE_VIEW
     
     
-    view_mode = st.radio(
-        "Изглед",
-        view_options,
-        horizontal=True,
-        label_visibility="collapsed",
-        key="reception_view_mode",
-        format_func=lambda option: view_labels[option]
-    )
+    # Основни navigation бутони вместо radio selector.
+    nav_columns = st.columns(len(view_options))
+    for nav_column, option in zip(nav_columns, view_options):
+        with nav_column:
+            button_type = (
+                "primary"
+                if st.session_state.reception_view_mode == option
+                else "secondary"
+            )
+            if st.button(
+                view_labels[option],
+                key=f"reception_nav_{option}",
+                type=button_type,
+                use_container_width=True
+            ):
+                st.session_state.reception_view_mode = option
+                st.rerun(scope="fragment")
+
+    view_mode = st.session_state.reception_view_mode
     # =====================================
     # ACTIVITIES ИЗГЛЕД
     # =====================================
